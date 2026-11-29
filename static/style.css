@@ -997,3 +997,26 @@ footer {
         gap: 10px;
     }
 }
+.sidebar-section-title {
+    color: #2dd4bf;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    padding: 18px 12px 10px;
+}
+
+.sidebar-links a {
+    display: block;
+    padding: 14px;
+    margin-bottom: 9px;
+    border-radius: 10px;
+    color: white;
+    text-decoration: none;
+    background: #ffffff10;
+    transition: 0.3s;
+}
+
+.sidebar-links a:hover {
+    background: linear-gradient(135deg, #6366f1, #0d9488);
+    transform: translateX(5px);
+}
