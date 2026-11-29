@@ -1,1 +1,122 @@
 {% extends 'base.html' %}{% block title %}{{ record.original_name }} · MedData{% endblock %}{% block content %}<a class="back" href="{{ url_for('project',pid=record.project_id) }}">← Back to project</a><header class="pagehead"><div><div class="eyebrow">DATASET REPORT</div><h1>{{ record.original_name }}</h1><p class="muted">{{ shape[0] }} rows · {{ shape[1] }} columns · {{ run_count }} analyses</p></div><div class="actions"><a class="button secondary" href="{{ url_for('download',did=record.id) }}">Download</a><form method="post" action="{{ url_for('analyze',did=record.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button primary">Record analysis</button></form></div></header><section class="metric-grid"><div class="metric"><span>Rows</span><strong>{{ shape[0] }}</strong></div><div class="metric"><span>Columns</span><strong>{{ shape[1] }}</strong></div><div class="metric"><span>Numeric columns</span><strong>{{ numeric_columns|length }}</strong></div><div class="metric"><span>Missing cells</span><strong>{{ missing.values()|sum }}</strong></div></section><section class="section"><div class="sectionhead"><h2>Data preview</h2><span class="muted">First 12 rows</span></div>{% if preview %}<div class="tablewrap"><table><thead><tr>{% for col in columns %}<th>{{ col }}</th>{% endfor %}</tr></thead><tbody>{% for row in preview %}<tr>{% for col in columns %}<td>{{ row.get(col,'') }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}</section><section class="section"><div class="sectionhead"><h2>Descriptive statistics</h2></div>{% if stats %}<div class="tablewrap"><table><thead><tr><th>Statistic</th>{% for col in stats %}<th>{{ col }}</th>{% endfor %}</tr></thead><tbody>{% for stat in ['count','mean','std','min','25%','50%','75%','max'] %}<tr><th>{{ stat }}</th>{% for col,vals in stats.items() %}<td>{{ vals.get(stat,'—') }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">No numeric columns detected.</div>{% endif %}</section><section class="section"><div class="sectionhead"><h2>Missing data report</h2></div><div class="tablewrap"><table><thead><tr><th>Column</th><th>Missing count</th><th>Missing percent</th></tr></thead><tbody>{% for col in columns %}<tr><td>{{ col }}</td><td>{{ missing.get(col,0) }}</td><td>{{ missing_pct.get(col,0) }}%</td></tr>{% endfor %}</tbody></table></div></section>{% if corr_labels %}<section class="section"><div class="sectionhead"><h2>Correlation matrix</h2><span class="muted">Pearson · numeric columns</span></div><div class="tablewrap"><table><thead><tr><th>Variable</th>{% for label in corr_labels %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>{% for row in corr_values %}<tr><th>{{ corr_labels[loop.index0] }}</th>{% for value in row %}<td>{{ value if value is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>{% endif %}<section class="panel dangerzone"><h2>Delete dataset</h2><p>Deletes this upload and its analysis history from your workspace.</p><form method="post" action="{{ url_for('delete_dataset',did=record.id) }}" onsubmit="return confirm('Delete this dataset and its history?')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button danger">Delete dataset</button></form></section>{% endblock %}
+
+<section class="visualization-section">
+    <h2>Data Visualization</h2>
+    <p>Explore your dataset with interactive charts.</p>
+
+    <div class="chart-controls">
+        <label for="chartType">Chart Type</label>
+        <select id="chartType">
+            <option value="histogram">Histogram</option>
+            <option value="bar">Bar Chart</option>
+            <option value="scatter">Scatter Plot</option>
+            <option value="box">Box Plot</option>
+            <option value="pie">Pie Chart</option>
+    </select>
+
+        <label for="xColumn">X / Category</label>
+        <select id="xColumn">
+            {% for col in columns %}
+            <option value="{{ col }}">{{ col }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="yColumn">Y / Numeric</label>
+        <select id="yColumn">
+            {% for col in numeric_columns %}
+            <option value="{{ col }}">{{ col }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="button" onclick="drawChart()">Generate Chart</button>
+    </div>
+
+    <div id="chart" style="width:100%; min-height:450px;"></div>
+</section>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+<script>
+const chartData = JSON.parse({{ chart_data | tojson }});
+
+function drawChart() {
+    const type = document.getElementById("chartType").value;
+    const xCol = document.getElementById("xColumn").value;
+    const yCol = document.getElementById("yColumn").value;
+
+    const x = chartData.map(row => row[xCol]);
+    const y = chartData.map(row => row[yCol]);
+
+    let trace = {};
+    let layout = {
+        title: xCol,
+        autosize: true,
+        margin: {t: 50, r: 20, b: 60, l: 60}
+    };
+
+    if (type === "histogram") {
+        trace = {
+            x: x,
+            type: "histogram"
+        };
+    }
+
+    else if (type === "scatter") {
+        trace = {
+            x: x,
+            y: y,
+            mode: "markers",
+            type: "scatter"
+        };
+    }
+
+    else if (type === "box") {
+        trace = {
+            y: y,
+            type: "box",
+            name: yCol
+        };
+    }
+
+    else if (type === "bar") {
+        const counts = {};
+
+        x.forEach(value => {
+            if (value !== null && value !== undefined) {
+                counts[value] = (counts[value] || 0) + 1;
+            }
+        });
+
+        trace = {
+            x: Object.keys(counts),
+            y: Object.values(counts),
+            type: "bar"
+        };
+        layout.title = "Count by " + xCol;
+    }
+
+    else if (type === "pie") {
+        const counts = {};
+
+        x.forEach(value => {
+            if (value !== null && value !== undefined) {
+                counts[value] = (counts[value] || 0) + 1;
+            }
+        });
+
+        trace = {
+            labels: Object.keys(counts),
+            values: Object.values(counts),
+            type: "pie",
+            hole: 0.35
+        };
+    }
+
+    Plotly.newPlot("chart", [trace], layout, {
+        responsive: true,
+        displaylogo: false
+    });
+}
+
+drawChart();
+</script>
