@@ -455,5 +455,24 @@ Disallow: /logout
 
 Sitemap: https://research-data-analysis-tool-1.onrender.com/sitemap.xml
 """, 200, {'Content-Type': 'text/plain'}
+    
+# =====================================
+# SITEMAP.XML FOR GOOGLE
+# =====================================
+
+@app.route('/sitemap.xml')
+def sitemap():
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://research-data-analysis-tool-1.onrender.com/</loc>
+        <lastmod>{datetime.now(timezone.utc).date().isoformat()}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>1.0</priority>
+    </url>
+</urlset>"""
+
+    return xml, 200, {'Content-Type': 'application/xml; charset=utf-8'}
+
 init_db()
 if __name__=='__main__': app.run(host='0.0.0.0',port=int(os.getenv('PORT','5000')),debug=os.getenv('FLASK_DEBUG','0')=='1')
