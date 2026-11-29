@@ -1,0 +1,17 @@
+Files rebuilt (plus a few run/development helpers):
+- app.py
+- requirements.txt
+- README.md
+- .env.example
+- .gitignore
+- Procfile
+- static/style.css
+- templates/base.html
+- templates/landing.html
+- templates/auth.html
+- templates/dashboard.html
+- templates/project.html
+- templates/dataset.html
+- templates/admin.html
+- templates/error.html
+- test_app.py
