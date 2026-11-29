@@ -1,1 +1,172 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}MedData Analytics{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head><body><nav class="nav"><a class="brand" href="{{ url_for('index') }}">Med<span>Data</span></a><div class="navlinks">{% if session.get('uid') %}<a href="{{ url_for('dashboard') }}">Dashboard</a>{% if session.get('role')=='admin' %}<a href="{{ url_for('admin') }}">Admin</a>{% endif %}<form method="post" action="{{ url_for('logout') }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="linkbtn">Log out</button></form>{% else %}<a href="{{ url_for('login') }}">Sign in</a><a class="navcta" href="{{ url_for('register') }}">Create account</a>{% endif %}</div></nav><main class="container">{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="messages">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}{% block content %}{% endblock %}</main><footer>MedData Research Analytics · Educational and research use only</footer></body></html>
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}MedData Analytics{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav class="nav">
+
+    <!-- Hamburger Menu -->
+    <button class="menu-toggle" id="menuToggle"
+            aria-label="Open navigation menu"
+            aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Brand -->
+    <a class="brand" href="{{ url_for('index') }}">
+        Med<span>Data</span>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <div class="navlinks">
+        {% if session.get('uid') %}
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+            {% if session.get('role') == 'admin' %}
+                <a href="{{ url_for('admin') }}">Admin</a>
+            {% endif %}
+
+            <form method="post"
+                  action="{{ url_for('logout') }}"
+                  class="inline">
+                <input type="hidden" name="_csrf"
+                       value="{{ csrf_token() }}">
+                <button class="linkbtn">Log out</button>
+            </form>
+
+        {% else %}
+            <a href="{{ url_for('login') }}">Sign in</a>
+            <a class="navcta" href="{{ url_for('register') }}">
+                Create account
+            </a>
+        {% endif %}
+    </div>
+
+</nav>
+
+<!-- Sidebar -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-header">
+        <h2>Med<span>Data</span></h2>
+        <p>Research Analytics</p>
+    </div>
+
+    <div class="sidebar-links">
+
+        <a href="{{ url_for('index') }}">🏠 Home</a>
+
+        {% if session.get('uid') %}
+
+            <a href="{{ url_for('dashboard') }}">📊 Dashboard</a>
+
+            {% if session.get('role') == 'admin' %}
+                <a href="{{ url_for('admin') }}">🛡️ Admin Panel</a>
+            {% endif %}
+
+            <div class="sidebar-divider"></div>
+
+            <form method="post" action="{{ url_for('logout') }}">
+                <input type="hidden" name="_csrf"
+                       value="{{ csrf_token() }}">
+                <button type="submit" class="sidebar-logout">
+                    🚪 Log out
+                </button>
+            </form>
+
+        {% else %}
+
+            <a href="{{ url_for('login') }}">🔐 Sign in</a>
+            <a href="{{ url_for('register') }}">✨ Create account</a>
+
+        {% endif %}
+
+    </div>
+
+    <div class="sidebar-footer">
+        <p>MedData Analytics</p>
+        <small>Research made smarter.</small>
+    </div>
+
+</aside>
+
+<!-- Main Content -->
+<main class="container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="messages">
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+</main>
+
+<footer>
+    MedData Research Analytics · Educational and research use only
+</footer>
+
+<!-- Menu JavaScript -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    function openMenu() {
+        sidebar.classList.add("active");
+        overlay.classList.add("active");
+        menuToggle.classList.add("active");
+        menuToggle.setAttribute("aria-expanded", "true");
+    }
+
+    function closeMenu() {
+        sidebar.classList.remove("active");
+        overlay.classList.remove("active");
+        menuToggle.classList.remove("active");
+        menuToggle.setAttribute("aria-expanded", "false");
+    }
+
+    menuToggle.addEventListener("click", function () {
+        if (sidebar.classList.contains("active")) {
+            closeMenu();
+        } else {
+            openMenu();
+        }
+    });
+
+    overlay.addEventListener("click", closeMenu);
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeMenu();
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>
