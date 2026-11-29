@@ -433,6 +433,27 @@ def visualization():
         flash('Upload a dataset to view charts.', 'error')
         return redirect(url_for('dashboard'))
     return redirect(url_for('dataset', did=rec['id']))
+# =====================================
+# ROBOTS.TXT FOR SEARCH ENGINES
+# =====================================
 
+@app.route('/robots.txt')
+def robots_txt():
+    return """User-agent: *
+Allow: /
+
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /project/
+Disallow: /dataset/
+Disallow: /analysis
+Disallow: /cleaning
+Disallow: /visualization
+Disallow: /login
+Disallow: /register
+Disallow: /logout
+
+Sitemap: https://research-data-analysis-tool-1.onrender.com/sitemap.xml
+""", 200, {'Content-Type': 'text/plain'}
 init_db()
 if __name__=='__main__': app.run(host='0.0.0.0',port=int(os.getenv('PORT','5000')),debug=os.getenv('FLASK_DEBUG','0')=='1')
