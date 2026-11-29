@@ -230,6 +230,140 @@ def delete_dataset(did):
     p=safe_file(rec)
     with db() as c: c.execute('DELETE FROM datasets WHERE id=? AND user_id=?',(did,session['uid']))
     p.unlink(missing_ok=True); flash('Dataset and its analysis records deleted.','success'); return redirect(url_for('project',pid=rec['project_id']))
+    
+# ==========================================
+# DATA CLEANING MODULE
+# ==========================================
+
+@app.route('/dataset/<int:did>/clean', methods=['POST'])
+@login_required
+def clean_dataset(did):
+
+    rec = dataset_record(did, session['uid'])
+
+    if not rec:
+        abort(404)
+
+    method = request.form.get('method', '').strip()
+
+    allowed_methods = {
+        'drop_missing',
+        'fill_mean',
+        'fill_median',
+        'fill_mode',
+        'drop_duplicates'
+    }
+
+    if method not in allowed_methods:
+        flash('Invalid cleaning operation.', 'error')
+        return redirect(url_for('dataset', did=did))
+
+    source = safe_file(rec)
+
+    if not source.is_file():
+        abort(410, 'Dataset file is missing.')
+
+    new_path = None
+
+    try:
+        df = read_dataset(source)
+        original_rows = len(df)
+        original_missing = int(df.isna().sum().sum())
+
+        if method == 'drop_missing':
+            df = df.dropna()
+
+        elif method == 'fill_mean':
+            numeric = df.select_dtypes(include='number').columns
+
+            if len(numeric) == 0:
+                flash('No numeric columns found for mean imputation.', 'error')
+                return redirect(url_for('dataset', did=did))
+
+            for col in numeric:
+                if df[col].notna().any():
+                    df[col] = df[col].fillna(df[col].mean())
+
+        elif method == 'fill_median':
+            numeric = df.select_dtypes(include='number').columns
+
+            if len(numeric) == 0:
+                flash('No numeric columns found for median imputation.', 'error')
+                return redirect(url_for('dataset', did=did))
+
+            for col in numeric:
+                if df[col].notna().any():
+                    df[col] = df[col].fillna(df[col].median())
+
+        elif method == 'fill_mode':
+            for col in df.columns:
+                modes = df[col].mode(dropna=True)
+
+                if not modes.empty:
+                    df[col] = df[col].fillna(modes.iloc[0])
+
+        elif method == 'drop_duplicates':
+            df = df.drop_duplicates()
+
+        if df.empty:
+            flash('Cleaning would produce an empty dataset. No file was saved.', 'error')
+            return redirect(url_for('dataset', did=did))
+
+        cleaned_rows = len(df)
+        cleaned_missing = int(df.isna().sum().sum())
+
+        # Save as a separate CSV file.
+        stored = f'{session["uid"]}_{secrets.token_hex(16)}.csv'
+        new_path = UPLOAD_DIR / stored
+
+        df.to_csv(new_path, index=False)
+
+        filename = f'cleaned_{Path(rec["original_name"]).stem}.csv'
+
+        with db() as c:
+            c.execute(
+                '''INSERT INTO datasets
+                (project_id, user_id, original_name, stored_name,
+                 row_count, col_count, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)''',
+                (
+                    rec['project_id'],
+                    session['uid'],
+                    filename,
+                    stored,
+                    cleaned_rows,
+                    len(df.columns),
+                    now()
+                )
+            )
+
+        removed_rows = original_rows - cleaned_rows
+
+        flash(
+            f'Cleaning completed! Original rows: {original_rows:,}. '
+            f'New rows: {cleaned_rows:,}. '
+            f'Rows removed: {removed_rows:,}. '
+            f'Missing cells remaining: {cleaned_missing:,}. '
+            'Original dataset was preserved.',
+            'success'
+        )
+
+        with db() as c:
+            new_record = c.execute(
+                'SELECT id FROM datasets WHERE stored_name=?',
+                (stored,)
+            ).fetchone()
+
+        return redirect(url_for('dataset', did=new_record['id']))
+
+    except Exception:
+        if new_path and new_path.exists():
+            new_path.unlink(missing_ok=True)
+
+        app.logger.exception('Dataset cleaning failed')
+        flash('Unable to clean this dataset. Please check its format.', 'error')
+        return redirect(url_for('dataset', did=did))
+
 @app.route('/admin')
 @admin_required
 def admin():
