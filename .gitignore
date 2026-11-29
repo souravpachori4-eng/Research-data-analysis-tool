@@ -1,0 +1,52 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Database files (user data)
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded medical/research datasets
+uploads/
+private_uploads/
+data/
+instance/
+
+# User uploaded files
+*.csv
+*.xlsx
+*.xls
+
+# Logs
+*.log
+logs/
+
+# IDE/editor
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Temporary files
+tmp/
+temp/
