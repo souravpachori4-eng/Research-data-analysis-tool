@@ -167,40 +167,46 @@ def upload(pid):
         flash(f'Imported {len(df):,} rows successfully.','success'); return redirect(url_for('dataset',did=did))
     except Exception as e:
         path.unlink(missing_ok=True); flash(f'Import failed: {str(e)[:200]}','error'); return redirect(url_for('project',pid=pid))
+
 @app.route('/dataset/<int:did>')
 @login_required
 def dataset(did):
-    rec=dataset_record(did,session['uid'])
-    if not rec: abort(404)
-    df,stats,missing,pct,preview,corr_labels,corr=analysis_data(rec)
-    with db() as c: runs=c.execute('SELECT COUNT(*) n FROM analyses WHERE dataset_id=?',(did,)).fetchone()['n']
-    
-# Prepare a limited data sample for browser-side charts
-chart_df = df.head(5000).copy()
+    rec = dataset_record(did, session['uid'])
+    if not rec:
+        abort(404)
 
-# Convert dates, NaN and unsupported values into JSON-safe data
-chart_df = chart_df.replace({np.nan: None})
+    df, stats, missing, pct, preview, corr_labels, corr = analysis_data(rec)
 
-chart_data = chart_df.to_json(
-    orient="records",
-    date_format="iso"
-)
+    with db() as c:
+        runs = c.execute(
+            'SELECT COUNT(*) n FROM analyses WHERE dataset_id=?',
+            (did,)
+        ).fetchone()['n']
 
-return render_template(
-    'dataset.html',
-    record=rec,
-    shape=df.shape,
-    columns=list(df.columns),
-    numeric_columns=list(df.select_dtypes(include='number').columns),
-    stats=stats,
-    missing=missing,
-    missing_pct=pct,
-    preview=preview,
-    corr_labels=corr_labels,
-    corr_values=corr,
-    run_count=runs,
-    chart_data=chart_data
-)
+    # Prepare chart data
+    chart_df = df.head(5000).copy()
+
+    chart_data = chart_df.to_json(
+        orient='records',
+        date_format='iso'
+    )
+
+    return render_template(
+        'dataset.html',
+        record=rec,
+        shape=df.shape,
+        columns=list(df.columns),
+        numeric_columns=list(df.select_dtypes(include='number').columns),
+        stats=stats,
+        missing=missing,
+        missing_pct=pct,
+        preview=preview,
+        corr_labels=corr_labels,
+        corr_values=corr,
+        run_count=runs,
+        chart_data=chart_data
+    )
+
 
 @app.route('/dataset/<int:did>/analyze',methods=['POST'])
 @login_required
