@@ -1,1 +1,111 @@
-{% extends 'base.html' %}{% block title %}MedData · Research Analytics{% endblock %}{% block content %}<section class="hero"><div class="eyebrow">RESEARCH DATA WORKSPACE</div><h1>Make your medical data<br><span>meaningful.</span></h1><p>Upload research datasets, inspect data quality, explore descriptive statistics, and organize analyses in one private workspace.</p><div class="actions"><a class="button primary" href="{{ url_for('register') }}">Start your workspace</a><a class="button secondary" href="{{ url_for('login') }}">Sign in</a></div><div class="hero-note">CSV and Excel · Summary statistics · Missing data · Correlations</div></section><section class="features"><article><div class="feature-icon">↗</div><h3>Explore data</h3><p>Quick dataset previews and numeric summaries for research datasets.</p></article><article><div class="feature-icon">▦</div><h3>Organize projects</h3><p>Keep uploads grouped under projects and revisit them later.</p></article><article><div class="feature-icon">⌁</div><h3>Data quality</h3><p>Understand missingness and column types before interpreting results.</p></article></section>{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block title %}MedData Analytics | Medical Research Data Analysis Tool{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="eyebrow">RESEARCH DATA WORKSPACE</div>
+
+    <h1>Make your medical data<br><span>meaningful.</span></h1>
+
+    <p>
+        MedData Analytics is an online research data analysis
+        platform that helps researchers and students upload,
+        explore, clean and visualize medical and healthcare datasets.
+    </p>
+
+    <div class="actions">
+        <a class="button primary" href="{{ url_for('register') }}">
+            Start your workspace
+        </a>
+
+        <a class="button secondary" href="{{ url_for('login') }}">
+            Sign in
+        </a>
+    </div>
+
+    <div class="hero-note">
+        CSV and Excel · Summary statistics · Missing data · Correlations
+    </div>
+</section>
+
+<section class="features">
+
+    <article>
+        <div class="feature-icon">↗</div>
+        <h3>Explore Research Data</h3>
+        <p>
+            Upload medical and research datasets to explore
+            data previews, numerical summaries and statistical insights.
+        </p>
+    </article>
+
+    <article>
+        <div class="feature-icon">▦</div>
+        <h3>Organize Research Projects</h3>
+        <p>
+            Organize datasets into projects, manage uploaded files
+            and revisit your research data whenever you need.
+        </p>
+    </article>
+
+    <article>
+        <div class="feature-icon">⌁</div>
+        <h3>Improve Data Quality</h3>
+        <p>
+            Identify missing values, inspect data quality and
+            apply data cleaning methods before analysis.
+        </p>
+    </article>
+
+</section>
+
+<section class="features">
+
+    <article>
+        <h3>Statistical Summaries</h3>
+        <p>
+            Explore descriptive statistics for numerical variables
+            to better understand your dataset.
+        </p>
+    </article>
+
+    <article>
+        <h3>Data Visualization</h3>
+        <p>
+            Visualize research datasets and explore relationships
+            between numerical variables.
+        </p>
+    </article>
+
+    <article>
+        <h3>Research Data Management</h3>
+        <p>
+            Keep your datasets and analysis workflow organized
+            within a structured workspace.
+        </p>
+    </article>
+
+</section>
+
+<section>
+    <h2>Designed for Data Exploration</h2>
+
+    <p>
+        MedData Analytics provides a convenient workspace for
+        exploring datasets, preparing data for analysis and
+        understanding statistical patterns. The platform supports
+        CSV and Excel file uploads and provides tools for dataset
+        preview, missing-value analysis, cleaning and visualization.
+    </p>
+
+    <p>
+        Whether you are a student, researcher or data analyst,
+        MedData Analytics can help organize your data exploration
+        workflow.
+    </p>
+</section>
+
+{% endblock %}
