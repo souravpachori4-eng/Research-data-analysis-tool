@@ -1,1 +1,58 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MedData Analytics | Research Data Analysis Tool</title>
+
+    <meta name="description" content="MedData Analytics helps researchers analyze medical and healthcare data through accessible data analysis tools.">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>MedData Analytics</h1>
+        <p>Smarter Data Analysis for Medical Research</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Welcome to MedData Analytics</h2>
+
+            <p>
+                MedData Analytics is a research-focused platform
+                designed to help users explore, analyze and
+                understand medical and healthcare datasets.
+            </p>
+
+            <p>
+                Our platform makes data analysis more accessible
+                for researchers, students and healthcare data users.
+            </p>
+
+            <a href="{{ url_for('dashboard') }}" class="btn">
+                Open Data Analysis Dashboard
+            </a>
+        </section>
+
+        <section>
+            <h2>Our Features</h2>
+            <ul>
+                <li>Medical and research data analysis</li>
+                <li>Data visualization</li>
+                <li>Statistical insights</li>
+                <li>Research data exploration</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 MedData Analytics</p>
+    </footer>
+
+</body>
+</html>
+
