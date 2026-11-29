@@ -1020,3 +1020,99 @@ footer {
     background: linear-gradient(135deg, #6366f1, #0d9488);
     transform: translateX(5px);
 }
+
+/* =================================
+   DATA CLEANING STUDIO
+================================= */
+
+.cleaning-section {
+    background: linear-gradient(135deg, #f0fdfa, #eef2ff);
+    border: 1px solid #c7d2fe;
+    border-radius: 18px;
+    padding: 24px;
+    margin: 25px 0;
+}
+
+.cleaning-grid {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px #33415512;
+    margin-top: 20px;
+}
+
+.cleaning-grid form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.cleaning-grid label {
+    font-weight: 700;
+    color: #263b70;
+}
+
+.cleaning-grid select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    font-size: 15px;
+}
+
+.cleaning-grid select:focus {
+    outline: 2px solid #6366f1;
+    border-color: #6366f1;
+}
+
+.cleaning-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.cleaning-info div {
+    background: white;
+    padding: 17px 10px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 3px 12px #33415510;
+}
+
+.cleaning-info strong {
+    display: block;
+    color: #4f46e5;
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+.cleaning-info span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.cleaning-note {
+    font-size: 12px;
+    margin-top: 18px;
+    line-height: 1.7;
+}
+
+@media(max-width:600px) {
+    .cleaning-section {
+        padding: 15px;
+    }
+
+    .cleaning-info {
+        gap: 7px;
+    }
+
+    .cleaning-info div {
+        padding: 12px 5px;
+    }
+
+    .cleaning-info strong {
+        font-size: 19px;
+    }
+}
