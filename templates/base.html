@@ -66,36 +66,57 @@
         <p>Research Analytics</p>
     </div>
 
-    <div class="sidebar-links">
+    
+<div class="sidebar-links">
 
-        <a href="{{ url_for('index') }}">🏠 Home</a>
+    <a href="{{ url_for('index') }}">🏠 Home</a>
 
-        {% if session.get('uid') %}
+    {% if session.get('uid') %}
 
-            <a href="{{ url_for('dashboard') }}">📊 Dashboard</a>
+        <a href="{{ url_for('dashboard') }}">📊 Dashboard</a>
 
-            {% if session.get('role') == 'admin' %}
-                <a href="{{ url_for('admin') }}">🛡️ Admin Panel</a>
-            {% endif %}
+        <!-- Data Tools -->
+        <div class="sidebar-section-title">
+            DATA MANAGEMENT
+        </div>
 
-            <div class="sidebar-divider"></div>
+        <a href="{{ url_for('analysis') }}">
+            📊 Data Analysis
+        </a>
 
-            <form method="post" action="{{ url_for('logout') }}">
-                <input type="hidden" name="_csrf"
-                       value="{{ csrf_token() }}">
-                <button type="submit" class="sidebar-logout">
-                    🚪 Log out
-                </button>
-            </form>
+        <a href="{{ url_for('cleaning') }}">
+            🧹 Data Cleaning
+        </a>
 
-        {% else %}
+        <a href="{{ url_for('visualization') }}">
+            📈 Data Visualization
+        </a>
 
-            <a href="{{ url_for('login') }}">🔐 Sign in</a>
-            <a href="{{ url_for('register') }}">✨ Create account</a>
-
+        {% if session.get('role') == 'admin' %}
+            <a href="{{ url_for('admin') }}">
+                🛡️ Admin Panel
+            </a>
         {% endif %}
 
-    </div>
+        <div class="sidebar-divider"></div>
+
+        <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="_csrf"
+                   value="{{ csrf_token() }}">
+            <button type="submit" class="sidebar-logout">
+                🚪 Log out
+            </button>
+        </form>
+
+    {% else %}
+
+        <a href="{{ url_for('login') }}">🔐 Sign in</a>
+        <a href="{{ url_for('register') }}">✨ Create account</a>
+
+    {% endif %}
+
+</div>
+
 
     <div class="sidebar-footer">
         <p>MedData Analytics</p>
