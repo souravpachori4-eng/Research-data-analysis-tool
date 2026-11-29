@@ -390,5 +390,49 @@ def not_found(_): return render_template('error.html',code=404,message='Page not
 def forbidden(_): return render_template('error.html',code=403,message='Access denied.'),403
 @app.errorhandler(500)
 def server_error(_): return render_template('error.html',code=500,message='Server error. Please try again.'),500
+
+# =====================================
+# SIDEBAR NAVIGATION ROUTES
+# =====================================
+
+def get_latest_user_dataset():
+    with db() as c:
+        return c.execute(
+            '''SELECT id FROM datasets
+               WHERE user_id=?
+               ORDER BY id DESC LIMIT 1''',
+            (session['uid'],)
+        ).fetchone()
+
+
+@app.route('/analysis')
+@login_required
+def analysis():
+    rec = get_latest_user_dataset()
+    if not rec:
+        flash('Upload a dataset to start analysis.', 'error')
+        return redirect(url_for('dashboard'))
+    return redirect(url_for('dataset', did=rec['id']))
+
+
+@app.route('/cleaning')
+@login_required
+def cleaning():
+    rec = get_latest_user_dataset()
+    if not rec:
+        flash('Upload a dataset to start cleaning.', 'error')
+        return redirect(url_for('dashboard'))
+    return redirect(url_for('dataset', did=rec['id']))
+
+
+@app.route('/visualization')
+@login_required
+def visualization():
+    rec = get_latest_user_dataset()
+    if not rec:
+        flash('Upload a dataset to view charts.', 'error')
+        return redirect(url_for('dashboard'))
+    return redirect(url_for('dataset', did=rec['id']))
+
 init_db()
 if __name__=='__main__': app.run(host='0.0.0.0',port=int(os.getenv('PORT','5000')),debug=os.getenv('FLASK_DEBUG','0')=='1')
