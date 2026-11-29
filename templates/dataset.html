@@ -183,6 +183,90 @@
 </section>
 {% endif %}
 
+<!-- DATA CLEANING -->
+<section class="section cleaning-section">
+
+    <div class="sectionhead">
+        <h2>🧹 Data Cleaning Studio</h2>
+        <span class="muted">Prepare your research data</span>
+    </div>
+
+    <p class="muted">
+        Choose a cleaning operation. Your original dataset
+        will remain unchanged.
+    </p>
+
+    <div class="cleaning-grid">
+
+        <form method="post"
+              action="{{ url_for('clean_dataset', did=record.id) }}"
+              onsubmit="return confirm('Apply this cleaning operation and create a new dataset?')">
+
+            <input type="hidden" name="_csrf"
+                   value="{{ csrf_token() }}">
+
+            <label for="cleanMethod">
+                Select cleaning operation
+            </label>
+
+            <select name="method" id="cleanMethod" required>
+
+                <option value="drop_missing">
+                    Remove rows containing missing values
+                </option>
+
+                <option value="fill_mean">
+                    Fill numeric missing values with Mean
+                </option>
+
+                <option value="fill_median">
+                    Fill numeric missing values with Median
+                </option>
+
+                <option value="fill_mode">
+                    Fill missing values with Mode
+                </option>
+
+                <option value="drop_duplicates">
+                    Remove duplicate rows
+                </option>
+
+            </select>
+
+            <button type="submit" class="button primary">
+                Clean Dataset
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="cleaning-info">
+        <div>
+            <strong>{{ missing.values()|sum }}</strong>
+            <span>Missing cells</span>
+        </div>
+
+        <div>
+            <strong>{{ shape[0] }}</strong>
+            <span>Total rows</span>
+        </div>
+
+        <div>
+            <strong>{{ shape[1] }}</strong>
+            <span>Total columns</span>
+        </div>
+    </div>
+
+    <p class="muted cleaning-note">
+        Mean and median imputation apply only to numeric columns.
+        Mode imputation applies to columns with at least one
+        non-missing value. Rows that cannot be filled remain unchanged.
+    </p>
+
+</section>
+
+
 <!-- Data visualization -->
 <section class="section visualization-section">
 
